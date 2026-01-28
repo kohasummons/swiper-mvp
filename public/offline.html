@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Swipe - Offline</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #581c87 50%, #0f172a 100%);
+      color: white;
+      overflow: hidden;
+    }
+    
+    .container {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+    
+    /* Background glows */
+    .glow-1 {
+      position: absolute;
+      width: 384px;
+      height: 384px;
+      background: rgba(236, 72, 153, 0.2);
+      border-radius: 50%;
+      filter: blur(80px);
+      top: -25%;
+      left: -25%;
+      pointer-events: none;
+    }
+    
+    .glow-2 {
+      position: absolute;
+      width: 384px;
+      height: 384px;
+      background: rgba(139, 92, 246, 0.2);
+      border-radius: 50%;
+      filter: blur(80px);
+      bottom: -25%;
+      right: -25%;
+      pointer-events: none;
+    }
+    
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    /* Cloud icon */
+    .icon-container {
+      margin-bottom: 24px;
+      animation: float 2s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    .cloud-icon {
+      position: relative;
+      width: 96px;
+      height: 96px;
+    }
+    
+    .cloud-icon svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.15);
+    }
+    
+    .x-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+    }
+    
+    .x-icon svg {
+      width: 100%;
+      height: 100%;
+      stroke: #f87171;
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    
+    .message {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+      max-width: 280px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+    
+    /* Status indicator */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    
+    .status.offline {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fb7185;
+    }
+    
+    .status.online {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    
+    .status.offline .status-dot {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* Retry button */
+    .retry-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .retry-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(236, 72, 153, 0.3);
+    }
+    
+    .retry-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .retry-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s;
+    }
+    
+    .retry-btn:hover svg {
+      transform: rotate(180deg);
+    }
+    
+    .tip {
+      margin-top: 32px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Branding */
+    .branding {
+      position: absolute;
+      bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .branding svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .branding span {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    
+    <div class="content">
+      <div class="icon-container">
+        <div class="cloud-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+          </svg>
+          <div class="x-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <h1>You're Offline</h1>
+      
+      <p class="message">
+        It looks like you've lost your internet connection. Check your connection and try again.
+      </p>
+      
+      <div class="status offline" id="status">
+        <div class="status-dot"></div>
+        <span id="status-text">No connection</span>
+      </div>
+      
+      <button class="retry-btn" onclick="location.reload()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Try Again
+      </button>
+      
+      <p class="tip">Tip: Toggle airplane mode to reset your connection</p>
+    </div>
+    
+    <div class="branding">
+      <svg viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#heartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span>Swipe</span>
+    </div>
+  </div>
+  
+  <script>
+    // Check online status
+    function updateStatus() {
+      const statusEl = document.getElementById('status');
+      const statusText = document.getElementById('status-text');
+      
+      if (navigator.onLine) {
+        statusEl.classList.remove('offline');
+        statusEl.classList.add('online');
+        statusText.textContent = 'Back online! Redirecting...';
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 1000);
+      } else {
+        statusEl.classList.remove('online');
+        statusEl.classList.add('offline');
+        statusText.textContent = 'No connection';
+      }
+    }
+    
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    updateStatus();
+  </script>
+</body>
+</html>
